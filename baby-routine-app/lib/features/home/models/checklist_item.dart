@@ -6,7 +6,7 @@ part 'checklist_item.g.dart';
 class ChecklistItem {
   final String type; // 'routine' or 'event'
   final String? routineId;
-  final String activityType;
+  final String? activityType;
   final String? scheduledTime;
   final String? eventType;
   final String status; // 'completed', 'pending', 'missed'
@@ -17,7 +17,7 @@ class ChecklistItem {
   const ChecklistItem({
     required this.type,
     this.routineId,
-    required this.activityType,
+    this.activityType,
     this.scheduledTime,
     this.eventType,
     required this.status,

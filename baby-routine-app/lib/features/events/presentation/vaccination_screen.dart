@@ -9,7 +9,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class VaccinationScreen extends ConsumerStatefulWidget {
-  const VaccinationScreen({super.key});
+  final String? routineId;
+  const VaccinationScreen({super.key, this.routineId});
 
   @override
   ConsumerState<VaccinationScreen> createState() => _VaccinationScreenState();
@@ -19,7 +20,7 @@ class _VaccinationScreenState extends ConsumerState<VaccinationScreen> {
   final _formKey = GlobalKey<FormState>();
   final _vaccineNameController = TextEditingController();
   final _lotController = TextEditingController();
-  String _site = 'left_thigh';
+  String _site = 'left thigh';
   final _appliedByController = TextEditingController();
   final _reactionsController = TextEditingController();
   final _notesController = TextEditingController();
@@ -37,13 +38,13 @@ class _VaccinationScreenState extends ConsumerState<VaccinationScreen> {
 
   String _siteLabel(String site) {
     switch (site) {
-      case 'left_thigh':
+      case 'left thigh':
         return 'Coxa esquerda';
-      case 'right_thigh':
+      case 'right thigh':
         return 'Coxa direita';
-      case 'left_arm':
+      case 'left arm':
         return 'Braço esquerdo';
-      case 'right_arm':
+      case 'right arm':
         return 'Braço direito';
       default:
         return site;
@@ -78,6 +79,7 @@ class _VaccinationScreenState extends ConsumerState<VaccinationScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state
@@ -160,13 +162,13 @@ class _VaccinationScreenState extends ConsumerState<VaccinationScreen> {
                 ),
                 items: const [
                   DropdownMenuItem(
-                      value: 'left_thigh', child: Text('Coxa esquerda')),
+                      value: 'left thigh', child: Text('Coxa esquerda')),
                   DropdownMenuItem(
-                      value: 'right_thigh', child: Text('Coxa direita')),
+                      value: 'right thigh', child: Text('Coxa direita')),
                   DropdownMenuItem(
-                      value: 'left_arm', child: Text('Braço esquerdo')),
+                      value: 'left arm', child: Text('Braço esquerdo')),
                   DropdownMenuItem(
-                      value: 'right_arm', child: Text('Braço direito')),
+                      value: 'right arm', child: Text('Braço direito')),
                 ],
                 onChanged: (value) {
                   if (value != null) {

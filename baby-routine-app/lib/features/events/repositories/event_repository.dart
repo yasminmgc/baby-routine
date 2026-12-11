@@ -4,11 +4,12 @@ abstract class EventRepository {
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   });
 
   Future<List<RoutineEvent>> list(

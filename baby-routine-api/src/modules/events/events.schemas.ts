@@ -10,7 +10,7 @@ export const eventTypeEnum = z.enum([
   'medication',
 ]);
 
-export const eventStatusEnum = z.enum(['completed', 'missed', 'cancelled']);
+export const eventStatusEnum = z.enum(['pending', 'completed', 'missed', 'cancelled']);
 
 // ── Detail schemas per eventType ──
 

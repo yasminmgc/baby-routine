@@ -32,11 +32,12 @@ class EventController extends AsyncNotifier<void> {
 
   Future<RoutineEvent> createEvent({
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
     state = const AsyncLoading();
     late RoutineEvent event;
@@ -49,6 +50,7 @@ class EventController extends AsyncNotifier<void> {
         status: status,
         details: details,
         notes: notes,
+        routineId: routineId,
       );
     });
     return event;

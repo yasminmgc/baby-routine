@@ -9,7 +9,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class MedicationScreen extends ConsumerStatefulWidget {
-  const MedicationScreen({super.key});
+  final String? routineId;
+  const MedicationScreen({super.key, this.routineId});
 
   @override
   ConsumerState<MedicationScreen> createState() => _MedicationScreenState();
@@ -57,6 +58,7 @@ class _MedicationScreenState extends ConsumerState<MedicationScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state

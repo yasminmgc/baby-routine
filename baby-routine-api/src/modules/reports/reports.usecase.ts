@@ -218,6 +218,36 @@ export class MedicationReportUseCase {
   }
 }
 
+/**
+ * Generate time slots for a routine throughout the day.
+ * If intervalMinutes is set, expands from defaultStartTime repeating every interval until end of day.
+ * Otherwise returns a single slot with the defaultStartTime.
+ */
+function generateTimeSlots(
+  defaultStartTime: string | null,
+  intervalMinutes: number | null,
+): string[] {
+  const startTime = defaultStartTime || '08:00';
+  const [startH, startM] = startTime.split(':').map(Number);
+  let currentMinutes = startH * 60 + startM;
+
+  if (!intervalMinutes || intervalMinutes <= 0) {
+    return [startTime];
+  }
+
+  const slots: string[] = [];
+  const endOfDay = 24 * 60; // midnight
+
+  while (currentMinutes < endOfDay) {
+    const h = Math.floor(currentMinutes / 60);
+    const m = currentMinutes % 60;
+    slots.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    currentMinutes += intervalMinutes;
+  }
+
+  return slots.length > 0 ? slots : [startTime];
+}
+
 export class ChecklistUseCase {
   async execute(babyId: string, userId: string, date?: string) {
     const caregiver = await babiesRepository.findCaregiver(babyId, userId);
@@ -235,48 +265,87 @@ export class ChecklistUseCase {
       orderBy: { createdAt: 'asc' },
     });
 
-    // Get events that occurred on the target date
+    // Get events that occurred or are scheduled on the target date
     const events = await prisma.routineEvent.findMany({
       where: {
         babyId,
-        occurredAt: {
-          gte: dayStart,
-          lte: dayEnd,
-        },
+        OR: [
+          {
+            occurredAt: {
+              gte: dayStart,
+              lte: dayEnd,
+            },
+          },
+          {
+            scheduledAt: {
+              gte: dayStart,
+              lte: dayEnd,
+            },
+            occurredAt: null,
+          },
+        ],
       },
       orderBy: { occurredAt: 'asc' },
     });
 
-    // Build checklist items from routines
-    const routineItems = routines.map((routine) => {
-      // Check if any event of matching type exists for this routine on the date
-      const matchingEvent = events.find(
-        (e) =>
-          e.eventType === routine.activityType &&
-          e.routineId === routine.id
+    // Build checklist items from routines, expanding intervals into multiple slots
+    const routineItems: Array<{
+      type: 'routine';
+      routineId: string;
+      activityType: string;
+      scheduledTime: string | null;
+      status: string;
+      eventId: string | null;
+    }> = [];
+
+    for (const routine of routines) {
+      const slots = generateTimeSlots(
+        routine.defaultStartTime,
+        routine.intervalMinutes,
       );
 
-      return {
-        type: 'routine' as const,
-        routineId: routine.id,
-        activityType: routine.activityType,
-        scheduledTime: routine.defaultStartTime || null,
-        status: matchingEvent ? matchingEvent.status : 'pending',
-        eventId: matchingEvent?.id || null,
-      };
-    });
+      // Get all events for this routine on the target date
+      const routineEvents = events.filter(
+        (e) => e.routineId === routine.id
+      );
+
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i];
+        // Match event to this specific slot by checking closest scheduled time
+        const matchingEvent = routineEvents[i] || null;
+
+        routineItems.push({
+          type: 'routine' as const,
+          routineId: routine.id,
+          activityType: routine.activityType,
+          scheduledTime: slot,
+          status: matchingEvent ? matchingEvent.status : 'pending',
+          eventId: matchingEvent?.id || null,
+        });
+      }
+    }
 
     // Include events that aren't tied to a routine
     const orphanEventItems = events
       .filter((e) => !e.routineId)
-      .map((event) => ({
-        type: 'event' as const,
-        eventId: event.id,
-        eventType: event.eventType,
-        occurredAt: event.occurredAt,
-        status: event.status,
-        notes: event.notes,
-      }));
+      .map((event) => {
+        // Extract HH:mm from scheduledAt for pending scheduled events
+        let scheduledTime: string | null = null;
+        if (event.scheduledAt) {
+          const d = new Date(event.scheduledAt);
+          scheduledTime = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+        }
+
+        return {
+          type: 'event' as const,
+          eventId: event.id,
+          eventType: event.eventType,
+          occurredAt: event.occurredAt,
+          scheduledTime,
+          status: event.status,
+          notes: event.notes,
+        };
+      });
 
     return {
       date: targetDate,

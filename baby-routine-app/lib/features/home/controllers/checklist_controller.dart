@@ -22,9 +22,9 @@ class ChecklistController extends AsyncNotifier<ChecklistResponse> {
 
   @override
   Future<ChecklistResponse> build() async {
-    final baby = ref.read(selectedBabyProvider);
+    final baby = ref.watch(selectedBabyProvider);
     if (baby == null) {
-      throw Exception('Nenhum bebê selecionado');
+      return const ChecklistResponse(date: '', items: []);
     }
     return _fetch(baby.id);
   }

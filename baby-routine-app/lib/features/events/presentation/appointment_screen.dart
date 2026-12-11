@@ -9,7 +9,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class AppointmentScreen extends ConsumerStatefulWidget {
-  const AppointmentScreen({super.key});
+  final String? routineId;
+  const AppointmentScreen({super.key, this.routineId});
 
   @override
   ConsumerState<AppointmentScreen> createState() => _AppointmentScreenState();
@@ -81,6 +82,7 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state

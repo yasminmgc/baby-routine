@@ -141,7 +141,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       child: BarChart(
         BarChartData(
           maxY: maxY ?? 0,
-          barGroups: barGroups,
           titlesData: FlTitlesData(
             leftTitles: AxisTitles(
               sideTitles: SideTitles(showTitles: false),

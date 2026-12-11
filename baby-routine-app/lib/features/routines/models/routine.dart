@@ -10,8 +10,8 @@ class Routine {
   final int? intervalMinutes;
   final String? defaultStartTime;
   final bool active;
-  final DateTime createdAt;
-  final DateTime updatedAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   const Routine({
     required this.id,
@@ -20,12 +20,26 @@ class Routine {
     this.intervalMinutes,
     this.defaultStartTime,
     required this.active,
-    required this.createdAt,
-    required this.updatedAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
-  factory Routine.fromJson(Map<String, dynamic> json) =>
-      _$RoutineFromJson(json);
+  factory Routine.fromJson(Map<String, dynamic> json) {
+    return Routine(
+      id: json['id'] as String,
+      babyId: json['babyId'] as String,
+      activityType: json['activityType'] as String,
+      intervalMinutes: (json['intervalMinutes'] as num?)?.toInt(),
+      defaultStartTime: json['defaultStartTime'] as String?,
+      active: json['active'] as bool,
+      createdAt: json['createdAt'] != null
+          ? DateTime.parse(json['createdAt'] as String)
+          : null,
+      updatedAt: json['updatedAt'] != null
+          ? DateTime.parse(json['updatedAt'] as String)
+          : null,
+    );
+  }
 
   Map<String, dynamic> toJson() => _$RoutineToJson(this);
 
@@ -36,8 +50,6 @@ class Routine {
     int? intervalMinutes,
     String? defaultStartTime,
     bool? active,
-    DateTime? createdAt,
-    DateTime? updatedAt,
   }) {
     return Routine(
       id: id ?? this.id,
@@ -46,8 +58,8 @@ class Routine {
       intervalMinutes: intervalMinutes ?? this.intervalMinutes,
       defaultStartTime: defaultStartTime ?? this.defaultStartTime,
       active: active ?? this.active,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
     );
   }
 

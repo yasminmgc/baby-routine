@@ -2,6 +2,10 @@
 
 part of 'note.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 Note _$NoteFromJson(Map<String, dynamic> json) => Note(
       id: json['id'] as String,
       babyId: json['babyId'] as String,

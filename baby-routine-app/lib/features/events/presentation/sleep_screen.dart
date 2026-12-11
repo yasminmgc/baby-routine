@@ -10,7 +10,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class SleepScreen extends ConsumerStatefulWidget {
-  const SleepScreen({super.key});
+  final String? routineId;
+  const SleepScreen({super.key, this.routineId});
 
   @override
   ConsumerState<SleepScreen> createState() => _SleepScreenState();
@@ -104,14 +105,17 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
     final duration = _calculateDuration();
 
     final now = DateTime.now();
-    final startDateTime = DateTime(
+    final startDateTime = DateTime.utc(
       now.year, now.month, now.day,
       _startTime!.hour, _startTime!.minute,
     );
-    final endDateTime = DateTime(
+    var endDateTime = DateTime.utc(
       now.year, now.month, now.day,
       _endTime!.hour, _endTime!.minute,
     );
+    if (endDateTime.isBefore(startDateTime)) {
+      endDateTime = endDateTime.add(const Duration(days: 1));
+    }
 
     final details = <String, dynamic>{
       'startTime': startDateTime.toIso8601String(),
@@ -126,6 +130,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state

@@ -32,11 +32,12 @@ export class CreateEventUseCase {
       }
     }
 
+    const isPending = input.status === 'pending';
     const event = await eventsRepository.create({
       babyId,
       userId,
       eventType: input.eventType,
-      occurredAt: input.occurredAt ?? new Date(),
+      occurredAt: isPending ? (input.occurredAt ?? null) : (input.occurredAt ?? new Date()),
       scheduledAt: input.scheduledAt,
       status: input.status ?? 'completed',
       details: input.details as any,

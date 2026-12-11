@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../controllers/routine_controller.dart';
-import '../../models/routine.dart';
+import '../../../core/constants/app_colors.dart';
+import '../controllers/routine_controller.dart';
+import '../models/routine.dart';
 
 class ConfigureRoutinesScreen extends ConsumerStatefulWidget {
   const ConfigureRoutinesScreen({super.key});
@@ -345,6 +345,8 @@ class _ConfigureRoutinesScreenState
                               ),
                               title: Text(
                                 routine.activityType,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600),
                               ),

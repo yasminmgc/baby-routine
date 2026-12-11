@@ -2,30 +2,23 @@
 
 part of 'user.dart';
 
-// ===========================================================================
-// User
-// ===========================================================================
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
 
 User _$UserFromJson(Map<String, dynamic> json) => User(
       id: json['id'] as String,
       name: json['name'] as String,
       email: json['email'] as String,
-      createdAt: json['createdAt'] == null
-          ? null
-          : DateTime.parse(json['createdAt'] as String),
+      createdAt: User._dateFromJson(json['createdAt'] as String?),
     );
 
 Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
       'email': instance.email,
-      if (instance.createdAt != null)
-        'createdAt': instance.createdAt!.toIso8601String(),
+      'createdAt': User._dateToJson(instance.createdAt),
     };
-
-// ===========================================================================
-// LoginResponse
-// ===========================================================================
 
 LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
     LoginResponse(
@@ -36,12 +29,8 @@ LoginResponse _$LoginResponseFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$LoginResponseToJson(LoginResponse instance) =>
     <String, dynamic>{
       'token': instance.token,
-      'user': instance.user.toJson(),
+      'user': instance.user,
     };
-
-// ===========================================================================
-// RegisterResponse
-// ===========================================================================
 
 RegisterResponse _$RegisterResponseFromJson(Map<String, dynamic> json) =>
     RegisterResponse(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/providers/selected_baby_provider.dart';
+import '../../../shared/providers/storage_provider.dart';
 import '../../../shared/widgets/app_loading.dart';
 import '../models/baby.dart';
 import '../repositories/baby_repository.dart';
@@ -25,6 +26,32 @@ class _SelectBabyScreenState extends ConsumerState<SelectBabyScreen> {
   void initState() {
     super.initState();
     _loadBabies();
+  }
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sair'),
+        content: const Text('Deseja realmente sair da sua conta?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sair', style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      await ref.read(secureStorageProvider).deleteToken();
+      ref.read(selectedBabyProvider.notifier).state = null;
+      if (mounted) context.go('/login');
+    }
   }
 
   Future<void> _loadBabies() async {
@@ -79,6 +106,14 @@ class _SelectBabyScreenState extends ConsumerState<SelectBabyScreen> {
         title: const Text('Meus bebês'),
         backgroundColor: AppColors.lilacDark,
         foregroundColor: AppColors.white,
+        automaticallyImplyLeading: false,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sair',
+            onPressed: _logout,
+          ),
+        ],
       ),
       body: _buildBody(),
       floatingActionButton: FloatingActionButton(

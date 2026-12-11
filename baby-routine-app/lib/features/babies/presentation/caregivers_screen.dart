@@ -184,7 +184,7 @@ class _CaregiversScreenState extends ConsumerState<CaregiversScreen> {
 
     await ref
         .read(babyControllerProvider.notifier)
-        .removeCaregiver(baby.id, caregiver.id);
+        .removeCaregiver(baby.id, caregiver.userId);
 
     if (!mounted) return;
 

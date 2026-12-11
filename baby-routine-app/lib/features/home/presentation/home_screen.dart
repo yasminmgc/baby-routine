@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/providers/selected_baby_provider.dart';
+import '../../../shared/providers/storage_provider.dart';
 import '../controllers/checklist_controller.dart';
 import 'checklist_widget.dart';
 
@@ -24,12 +25,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     });
   }
 
-  void _navigateToEvent(String route) {
-    context.push(route);
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sair'),
+        content: const Text('Deseja realmente sair da sua conta?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sair', style: TextStyle(color: AppColors.error)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      await ref.read(secureStorageProvider).deleteToken();
+      ref.read(selectedBabyProvider.notifier).state = null;
+      if (mounted) context.go('/login');
+    }
   }
 
-  void _navigateTo(String route) {
-    context.push(route);
+  Future<void> _navigateToEvent(String route) async {
+    await context.push(route);
+    if (mounted) {
+      ref.read(checklistControllerProvider.notifier).refresh();
+    }
+  }
+
+  Future<void> _navigateTo(String route) async {
+    await context.push(route);
+    if (mounted) {
+      ref.read(checklistControllerProvider.notifier).refresh();
+    }
   }
 
   @override
@@ -50,6 +83,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         backgroundColor: AppColors.lilacDark,
         foregroundColor: AppColors.white,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'Editar bebê',
+            onPressed: () => _navigateTo('/babies/edit'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.swap_horiz),
+            tooltip: 'Trocar bebê',
+            onPressed: () => context.go('/babies'),
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sair',
+            onPressed: () => _logout(),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -72,8 +122,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildQuickActions() {
     final actions = [
       _QuickAction(
-        icon: Icons.breakfast_dining,
-        label: 'Mamadeira',
+        icon: Icons.restaurant,
+        label: 'Alimentação',
         route: '/feeding',
       ),
       _QuickAction(
@@ -134,6 +184,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         icon: Icons.repeat,
         label: 'Rotinas',
         route: '/routines',
+      ),
+      _NavItem(
+        icon: Icons.calendar_month,
+        label: 'Agendar',
+        route: '/schedule',
       ),
       _NavItem(
         icon: Icons.favorite,
@@ -313,7 +368,7 @@ class _QuickActionButton extends StatelessWidget {
       onTap: onPressed,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        width: 72,
+        width: 80,
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           color: AppColors.lilac.withOpacity(0.1),
@@ -334,6 +389,8 @@ class _QuickActionButton extends StatelessWidget {
             Text(
               action.label,
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,

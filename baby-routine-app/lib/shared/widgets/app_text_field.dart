@@ -12,6 +12,7 @@ class AppTextField extends StatelessWidget {
   final int? maxLines;
   final Widget? suffixIcon;
   final void Function(String)? onChanged;
+  final void Function(String)? onSubmitted;
 
   const AppTextField({
     super.key,
@@ -24,6 +25,7 @@ class AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.suffixIcon,
     this.onChanged,
+    this.onSubmitted,
   });
 
   @override
@@ -34,6 +36,7 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       maxLines: maxLines,
       onChanged: onChanged,
+      onFieldSubmitted: onSubmitted,
       validator: validator,
       decoration: InputDecoration(
         labelText: label,

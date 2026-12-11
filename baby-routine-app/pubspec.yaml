@@ -8,6 +8,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # Estado e navegação
   flutter_riverpod: ^2.5.1
@@ -31,7 +33,12 @@ dependencies:
   # UI
   fl_chart: ^0.68.0
   google_fonts: ^6.2.1
-  intl: ^0.19.0
+  intl: ^0.20.2
+
+flutter:
+  uses-material-design: true
+  assets:
+    - .env
 
 dev_dependencies:
   flutter_test:

@@ -11,17 +11,20 @@ class EventRepositoryImpl implements EventRepository {
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
     final data = <String, dynamic>{
       'eventType': eventType,
-      'occurredAt': occurredAt.toIso8601String(),
       'status': status,
     };
+    if (occurredAt != null) {
+      data['occurredAt'] = occurredAt.toIso8601String();
+    }
     if (scheduledAt != null) {
       data['scheduledAt'] = scheduledAt.toIso8601String();
     }
@@ -30,6 +33,9 @@ class EventRepositoryImpl implements EventRepository {
     }
     if (notes != null && notes.isNotEmpty) {
       data['notes'] = notes;
+    }
+    if (routineId != null) {
+      data['routineId'] = routineId;
     }
 
     final response = await _dioClient.post(

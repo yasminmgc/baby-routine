@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -17,6 +18,7 @@ import 'features/events/presentation/diaper_screen.dart';
 import 'features/events/presentation/feeding_screen.dart';
 import 'features/events/presentation/medication_screen.dart';
 import 'features/events/presentation/sleep_screen.dart';
+import 'features/events/presentation/schedule_event_screen.dart';
 import 'features/events/presentation/vaccination_screen.dart';
 import 'features/health/presentation/health_history_screen.dart';
 import 'features/home/presentation/home_screen.dart';
@@ -77,31 +79,35 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/feeding',
-      builder: (_, __) => const FeedingScreen(),
+      builder: (_, state) => FeedingScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/sleep',
-      builder: (_, __) => const SleepScreen(),
+      builder: (_, state) => SleepScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/diaper',
-      builder: (_, __) => const DiaperScreen(),
+      builder: (_, state) => DiaperScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/bath',
-      builder: (_, __) => const BathScreen(),
+      builder: (_, state) => BathScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/appointment',
-      builder: (_, __) => const AppointmentScreen(),
+      builder: (_, state) => AppointmentScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/vaccination',
-      builder: (_, __) => const VaccinationScreen(),
+      builder: (_, state) => VaccinationScreen(routineId: state.extra as String?),
     ),
     GoRoute(
       path: '/medication',
-      builder: (_, __) => const MedicationScreen(),
+      builder: (_, state) => MedicationScreen(routineId: state.extra as String?),
+    ),
+    GoRoute(
+      path: '/schedule',
+      builder: (_, __) => const ScheduleEventScreen(),
     ),
     GoRoute(
       path: '/routines',
@@ -135,6 +141,13 @@ class App extends StatelessWidget {
       title: 'Baby Routine',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.lilac),
         useMaterial3: true,

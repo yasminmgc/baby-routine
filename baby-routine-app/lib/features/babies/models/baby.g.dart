@@ -2,14 +2,14 @@
 
 part of 'baby.dart';
 
-// ===========================================================================
-// Baby
-// ===========================================================================
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
 
 Baby _$BabyFromJson(Map<String, dynamic> json) => Baby(
       id: json['id'] as String,
       name: json['name'] as String,
-      birthDate: DateTime.parse(json['birthDate'] as String),
+      birthDate: Baby._dateFromJson(json['birthDate'] as String),
       gender: json['gender'] as String?,
       initialWeightKg: (json['initialWeightKg'] as num?)?.toDouble(),
       initialHeightCm: (json['initialHeightCm'] as num?)?.toDouble(),
@@ -20,22 +20,17 @@ Baby _$BabyFromJson(Map<String, dynamic> json) => Baby(
 Map<String, dynamic> _$BabyToJson(Baby instance) => <String, dynamic>{
       'id': instance.id,
       'name': instance.name,
-      'birthDate': instance.birthDate.toIso8601String().split('T').first,
-      if (instance.gender != null) 'gender': instance.gender,
-      if (instance.initialWeightKg != null)
-        'initialWeightKg': instance.initialWeightKg,
-      if (instance.initialHeightCm != null)
-        'initialHeightCm': instance.initialHeightCm,
-      if (instance.allergies != null) 'allergies': instance.allergies,
+      'birthDate': Baby._dateToJson(instance.birthDate),
+      'gender': instance.gender,
+      'initialWeightKg': instance.initialWeightKg,
+      'initialHeightCm': instance.initialHeightCm,
+      'allergies': instance.allergies,
       'currentUserRole': instance.currentUserRole,
     };
 
-// ===========================================================================
-// Caregiver
-// ===========================================================================
-
 Caregiver _$CaregiverFromJson(Map<String, dynamic> json) => Caregiver(
       id: json['id'] as String,
+      userId: json['userId'] as String,
       name: json['name'] as String,
       email: json['email'] as String,
       role: json['role'] as String,
@@ -43,6 +38,7 @@ Caregiver _$CaregiverFromJson(Map<String, dynamic> json) => Caregiver(
 
 Map<String, dynamic> _$CaregiverToJson(Caregiver instance) => <String, dynamic>{
       'id': instance.id,
+      'userId': instance.userId,
       'name': instance.name,
       'email': instance.email,
       'role': instance.role,

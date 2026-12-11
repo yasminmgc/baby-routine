@@ -9,7 +9,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class DiaperScreen extends ConsumerStatefulWidget {
-  const DiaperScreen({super.key});
+  final String? routineId;
+  const DiaperScreen({super.key, this.routineId});
 
   @override
   ConsumerState<DiaperScreen> createState() => _DiaperScreenState();
@@ -109,6 +110,7 @@ class _DiaperScreenState extends ConsumerState<DiaperScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state

@@ -27,7 +27,19 @@ class Baby {
     required this.currentUserRole,
   });
 
-  factory Baby.fromJson(Map<String, dynamic> json) => _$BabyFromJson(json);
+  factory Baby.fromJson(Map<String, dynamic> json) {
+    // Prisma Decimal fields come as strings — handle both String and num
+    return Baby(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      birthDate: Baby._dateFromJson(json['birthDate'] as String),
+      gender: json['gender'] as String?,
+      initialWeightKg: _toDouble(json['initialWeightKg']),
+      initialHeightCm: _toDouble(json['initialHeightCm']),
+      allergies: json['allergies'] as String?,
+      currentUserRole: json['currentUserRole'] as String,
+    );
+  }
 
   Map<String, dynamic> toJson() => _$BabyToJson(this);
 
@@ -57,6 +69,14 @@ class Baby {
 
   static String _dateToJson(DateTime date) =>
       date.toIso8601String().split('T').first;
+
+  /// Prisma Decimal fields may arrive as String or num
+  static double? _toDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value);
+    return null;
+  }
 
   @override
   String toString() =>
@@ -93,12 +113,14 @@ class Baby {
 @JsonSerializable()
 class Caregiver {
   final String id;
+  final String userId;
   final String name;
   final String email;
   final String role;
 
   const Caregiver({
     required this.id,
+    required this.userId,
     required this.name,
     required this.email,
     required this.role,
@@ -110,7 +132,7 @@ class Caregiver {
   Map<String, dynamic> toJson() => _$CaregiverToJson(this);
 
   @override
-  String toString() => 'Caregiver(id: $id, name: $name, role: $role)';
+  String toString() => 'Caregiver(id: $id, userId: $userId, name: $name, role: $role)';
 
   @override
   bool operator ==(Object other) =>
@@ -118,10 +140,11 @@ class Caregiver {
       other is Caregiver &&
           runtimeType == other.runtimeType &&
           id == other.id &&
+          userId == other.userId &&
           name == other.name &&
           email == other.email &&
           role == other.role;
 
   @override
-  int get hashCode => Object.hash(id, name, email, role);
+  int get hashCode => Object.hash(id, userId, name, email, role);
 }

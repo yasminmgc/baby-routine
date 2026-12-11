@@ -2,11 +2,15 @@
 
 part of 'report_data.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SleepReportItem _$SleepReportItemFromJson(Map<String, dynamic> json) =>
     SleepReportItem(
       date: json['date'] as String,
       totalDurationMin: (json['totalDurationMin'] as num).toDouble(),
-      eventsCount: json['eventsCount'] as int,
+      eventsCount: (json['eventsCount'] as num).toInt(),
     );
 
 Map<String, dynamic> _$SleepReportItemToJson(SleepReportItem instance) =>
@@ -19,9 +23,9 @@ Map<String, dynamic> _$SleepReportItemToJson(SleepReportItem instance) =>
 FeedingReportItem _$FeedingReportItemFromJson(Map<String, dynamic> json) =>
     FeedingReportItem(
       date: json['date'] as String,
-      bottle: json['bottle'] as int,
-      breast: json['breast'] as int,
-      solids: json['solids'] as int,
+      bottle: (json['bottle'] as num).toInt(),
+      breast: (json['breast'] as num).toInt(),
+      solids: (json['solids'] as num).toInt(),
     );
 
 Map<String, dynamic> _$FeedingReportItemToJson(FeedingReportItem instance) =>
@@ -35,9 +39,9 @@ Map<String, dynamic> _$FeedingReportItemToJson(FeedingReportItem instance) =>
 DiapersReportItem _$DiapersReportItemFromJson(Map<String, dynamic> json) =>
     DiapersReportItem(
       date: json['date'] as String,
-      pee: json['pee'] as int,
-      poop: json['poop'] as int,
-      both: json['both'] as int,
+      pee: (json['pee'] as num).toInt(),
+      poop: (json['poop'] as num).toInt(),
+      both: (json['both'] as num).toInt(),
     );
 
 Map<String, dynamic> _$DiapersReportItemToJson(DiapersReportItem instance) =>
@@ -54,27 +58,25 @@ GrowthReportItem _$GrowthReportItemFromJson(Map<String, dynamic> json) =>
       measuredAt: DateTime.parse(json['measuredAt'] as String),
       weightKg: (json['weightKg'] as num?)?.toDouble(),
       heightCm: (json['heightCm'] as num?)?.toDouble(),
-      headCircumferenceCm:
-          (json['headCircumferenceCm'] as num?)?.toDouble(),
+      headCircumferenceCm: (json['headCircumferenceCm'] as num?)?.toDouble(),
     );
 
 Map<String, dynamic> _$GrowthReportItemToJson(GrowthReportItem instance) =>
     <String, dynamic>{
       'id': instance.id,
       'measuredAt': instance.measuredAt.toIso8601String(),
-      if (instance.weightKg != null) 'weightKg': instance.weightKg,
-      if (instance.heightCm != null) 'heightCm': instance.heightCm,
-      if (instance.headCircumferenceCm != null)
-        'headCircumferenceCm': instance.headCircumferenceCm,
+      'weightKg': instance.weightKg,
+      'heightCm': instance.heightCm,
+      'headCircumferenceCm': instance.headCircumferenceCm,
     };
 
 MedicationReportItem _$MedicationReportItemFromJson(
         Map<String, dynamic> json) =>
     MedicationReportItem(
       id: json['id'] as String,
-      occurredAt: json['occurredAt'] != null
-          ? DateTime.parse(json['occurredAt'] as String)
-          : null,
+      occurredAt: json['occurredAt'] == null
+          ? null
+          : DateTime.parse(json['occurredAt'] as String),
       medicationName: json['medicationName'] as String,
       dose: json['dose'] as String,
       reason: json['reason'] as String?,
@@ -85,10 +87,9 @@ Map<String, dynamic> _$MedicationReportItemToJson(
         MedicationReportItem instance) =>
     <String, dynamic>{
       'id': instance.id,
-      if (instance.occurredAt != null)
-        'occurredAt': instance.occurredAt!.toIso8601String(),
+      'occurredAt': instance.occurredAt?.toIso8601String(),
       'medicationName': instance.medicationName,
       'dose': instance.dose,
-      if (instance.reason != null) 'reason': instance.reason,
-      if (instance.notes != null) 'notes': instance.notes,
+      'reason': instance.reason,
+      'notes': instance.notes,
     };

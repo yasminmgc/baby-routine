@@ -10,7 +10,8 @@ import '../../../shared/widgets/app_text_field.dart';
 import '../controllers/event_controller.dart';
 
 class FeedingScreen extends ConsumerStatefulWidget {
-  const FeedingScreen({super.key});
+  final String? routineId;
+  const FeedingScreen({super.key, this.routineId});
 
   @override
   ConsumerState<FeedingScreen> createState() => _FeedingScreenState();
@@ -51,6 +52,7 @@ class _FeedingScreenState extends ConsumerState<FeedingScreen> {
             occurredAt: _occurredAt,
             details: details,
             notes: notesText.isNotEmpty ? notesText : null,
+            routineId: widget.routineId,
           );
     } catch (_) {
       // Error handled via controller state
