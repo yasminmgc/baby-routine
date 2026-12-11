@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:baby_routine_app/features/babies/models/baby.dart';
 import 'package:baby_routine_app/features/health/controllers/health_controller.dart';
@@ -76,7 +77,7 @@ Widget wrapHealthHistoryScreen({MockHealthRepository? mockRepo}) {
     overrides: [
       if (mockRepo != null)
         healthRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
     child: const MaterialApp(
       home: HealthHistoryScreen(),
@@ -85,6 +86,10 @@ Widget wrapHealthHistoryScreen({MockHealthRepository? mockRepo}) {
 }
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+  });
+
   group('HealthHistoryScreen', () {
     testWidgets('shows app bar title in pt-BR', (tester) async {
       final mockRepo = MockHealthRepository();
@@ -167,9 +172,9 @@ void main() {
     testWidgets('shows loading indicator initially', (tester) async {
       final mockRepo = MockHealthRepository();
       await tester.pumpWidget(wrapHealthHistoryScreen(mockRepo: mockRepo));
-      // State is initially loading before data arrives
-      await tester.pump();
-
+      // Don't pump — the screen starts with _isLoading = true
+      // but the addPostFrameCallback fires after first frame
+      // Just pump once to get the initial frame
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 

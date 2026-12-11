@@ -125,7 +125,7 @@ Widget wrapConfigureRoutinesScreen({MockRoutineRepository? mockRepo}) {
     overrides: [
       if (mockRepo != null)
         routineRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
     child: const MaterialApp(
       home: ConfigureRoutinesScreen(),

@@ -167,7 +167,8 @@ void main() {
           wrapWithProviders(const SelectBabyScreen(), mockRepo: mockRepo));
       await tester.pumpAndSettle();
 
-      expect(find.text('Exception: Erro de conexão'), findsOneWidget);
+      // The screen's _extractError strips the 'Exception: ' prefix
+      expect(find.text('Erro de conexão'), findsOneWidget);
       expect(find.text('Tentar novamente'), findsOneWidget);
     });
   });

@@ -1,8 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:baby_routine_app/core/utils/date_formatter.dart';
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+  });
   group('DateFormatter', () {
     final testDate = DateTime(2024, 3, 15, 14, 30);
 

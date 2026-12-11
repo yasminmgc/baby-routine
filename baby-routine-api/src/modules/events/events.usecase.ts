@@ -37,7 +37,7 @@ export class CreateEventUseCase {
       babyId,
       userId,
       eventType: input.eventType,
-      occurredAt: isPending ? (input.occurredAt ?? null) : (input.occurredAt ?? new Date()),
+      occurredAt: isPending ? input.occurredAt : (input.occurredAt ?? new Date()),
       scheduledAt: input.scheduledAt,
       status: input.status ?? 'completed',
       details: input.details as any,

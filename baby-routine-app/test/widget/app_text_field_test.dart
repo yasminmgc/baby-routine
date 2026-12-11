@@ -35,8 +35,8 @@ void main() {
         ),
       );
 
-      final textField = tester.widget<TextFormField>(find.byType(TextFormField));
-      expect(textField.obscureText, true);
+      final editableText = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editableText.obscureText, true);
     });
 
     testWidgets('shows clear text when obscureText is false', (tester) async {
@@ -46,8 +46,8 @@ void main() {
         ),
       );
 
-      final textField = tester.widget<TextFormField>(find.byType(TextFormField));
-      expect(textField.obscureText, false);
+      final editableText = tester.widget<EditableText>(find.byType(EditableText));
+      expect(editableText.obscureText, false);
     });
   });
 }

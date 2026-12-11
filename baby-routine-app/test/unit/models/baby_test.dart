@@ -78,10 +78,10 @@ void main() {
 
       final json = baby.toJson();
 
-      expect(json.containsKey('gender'), isFalse);
-      expect(json.containsKey('initialWeightKg'), isFalse);
-      expect(json.containsKey('initialHeightCm'), isFalse);
-      expect(json.containsKey('allergies'), isFalse);
+      expect(json['gender'], isNull);
+      expect(json['initialWeightKg'], isNull);
+      expect(json['initialHeightCm'], isNull);
+      expect(json['allergies'], isNull);
     });
 
     test('should support copyWith', () {
@@ -138,6 +138,7 @@ void main() {
     test('should create Caregiver instance from JSON', () {
       final json = {
         'id': 'usr-001',
+        'userId': 'uid-001',
         'name': 'Maria Silva',
         'email': 'maria@example.com',
         'role': 'owner',
@@ -146,6 +147,7 @@ void main() {
       final caregiver = Caregiver.fromJson(json);
 
       expect(caregiver.id, 'usr-001');
+      expect(caregiver.userId, 'uid-001');
       expect(caregiver.name, 'Maria Silva');
       expect(caregiver.email, 'maria@example.com');
       expect(caregiver.role, 'owner');
@@ -154,6 +156,7 @@ void main() {
     test('should serialize Caregiver to JSON', () {
       final caregiver = Caregiver(
         id: 'usr-002',
+        userId: 'uid-002',
         name: 'João',
         email: 'joao@example.com',
         role: 'caregiver',
@@ -162,6 +165,7 @@ void main() {
       final json = caregiver.toJson();
 
       expect(json['id'], 'usr-002');
+      expect(json['userId'], 'uid-002');
       expect(json['name'], 'João');
       expect(json['email'], 'joao@example.com');
       expect(json['role'], 'caregiver');
@@ -170,12 +174,14 @@ void main() {
     test('should have value equality', () {
       final c1 = Caregiver(
         id: '1',
+        userId: 'uid-1',
         name: 'Test',
         email: 't@t.com',
         role: 'owner',
       );
       final c2 = Caregiver(
         id: '1',
+        userId: 'uid-1',
         name: 'Test',
         email: 't@t.com',
         role: 'owner',

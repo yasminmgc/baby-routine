@@ -44,7 +44,7 @@ void main() {
         if (mockRepo != null)
           babyRepositoryProvider.overrideWithValue(mockRepo),
         if (selectedBaby != null)
-          selectedBabyProvider.overrideWithValue(selectedBaby),
+          selectedBabyProvider.overrideWith((ref) => selectedBaby),
       ],
       child: MaterialApp(
         home: child,
@@ -58,12 +58,14 @@ void main() {
         ..caregiversResult = [
           Caregiver(
             id: 'usr-1',
+            userId: 'usr-1',
             name: 'Maria Silva',
             email: 'maria@example.com',
             role: 'owner',
           ),
           Caregiver(
             id: 'usr-2',
+            userId: 'usr-2',
             name: 'João Souza',
             email: 'joao@example.com',
             role: 'caregiver',
@@ -141,12 +143,14 @@ void main() {
         ..caregiversResult = [
           Caregiver(
             id: 'usr-1',
+            userId: 'usr-1',
             name: 'Maria',
             email: 'maria@example.com',
             role: 'owner',
           ),
           Caregiver(
             id: 'usr-2',
+            userId: 'usr-2',
             name: 'João',
             email: 'joao@example.com',
             role: 'caregiver',

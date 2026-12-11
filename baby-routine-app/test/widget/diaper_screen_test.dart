@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:baby_routine_app/core/constants/app_colors.dart';
 import 'package:baby_routine_app/features/babies/models/baby.dart';
@@ -14,17 +17,20 @@ class MockEventRepository implements EventRepository {
   RoutineEvent? createResult;
   Object? createError;
   List<RoutineEvent>? listResult;
+  Completer<RoutineEvent>? createCompleter;
 
   @override
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
+    if (createCompleter != null) return createCompleter!.future;
     if (createError != null) throw createError!;
     return createResult ??
         RoutineEvent(
@@ -78,15 +84,25 @@ final _testBaby = Baby(
   currentUserRole: 'owner',
 );
 
+GoRouter _buildRouter(Widget screen) {
+  return GoRouter(
+    initialLocation: '/test',
+    routes: [
+      GoRoute(path: '/test', builder: (_, __) => screen),
+      GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: SizedBox())),
+    ],
+  );
+}
+
 Widget wrapDiaperScreen({MockEventRepository? mockRepo}) {
   return ProviderScope(
     overrides: [
       if (mockRepo != null)
         eventRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
-    child: const MaterialApp(
-      home: DiaperScreen(),
+    child: MaterialApp.router(
+      routerConfig: _buildRouter(const DiaperScreen()),
     ),
   );
 }
@@ -171,7 +187,7 @@ void main() {
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Exception: Erro ao registrar fralda'),
+      expect(find.text('Erro ao registrar fralda'),
           findsOneWidget);
     });
 
@@ -184,7 +200,8 @@ void main() {
     });
 
     testWidgets('submit button shows loading spinner', (tester) async {
-      final mockRepo = MockEventRepository();
+      final mockRepo = MockEventRepository()
+        ..createCompleter = Completer<RoutineEvent>();
       await tester.pumpWidget(wrapDiaperScreen(mockRepo: mockRepo));
 
       // Tap register

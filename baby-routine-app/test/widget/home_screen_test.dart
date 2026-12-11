@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:baby_routine_app/features/home/presentation/home_screen.dart';
 import 'package:baby_routine_app/features/home/controllers/checklist_controller.dart';
@@ -24,6 +25,10 @@ class MockChecklistRepository implements ChecklistRepository {
 }
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+  });
+
   Widget wrapWithProviders(
     Widget child, {
     required MockChecklistRepository mockRepo,
@@ -31,7 +36,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
-        selectedBabyProvider.overrideWithValue(
+        selectedBabyProvider.overrideWith((ref) =>
           Baby(
             id: 'baby-1',
             name: babyName,
@@ -109,6 +114,26 @@ void main() {
               builder: (_, __) =>
                   const Scaffold(body: Center(child: Text('Caregivers'))),
             ),
+            GoRoute(
+              path: '/schedule',
+              builder: (_, __) =>
+                  const Scaffold(body: Center(child: Text('Schedule'))),
+            ),
+            GoRoute(
+              path: '/babies/edit',
+              builder: (_, __) =>
+                  const Scaffold(body: Center(child: Text('Edit Baby'))),
+            ),
+            GoRoute(
+              path: '/babies',
+              builder: (_, __) =>
+                  const Scaffold(body: Center(child: Text('Babies'))),
+            ),
+            GoRoute(
+              path: '/login',
+              builder: (_, __) =>
+                  const Scaffold(body: Center(child: Text('Login'))),
+            ),
           ],
         ),
       ),
@@ -148,7 +173,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Mamadeira'), findsOneWidget);
+      expect(find.text('Alimentação'), findsOneWidget);
       expect(find.text('Sono'), findsOneWidget);
       expect(find.text('Fralda'), findsOneWidget);
       expect(find.text('Banho'), findsOneWidget);
@@ -165,7 +190,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.breakfast_dining), findsOneWidget);
+      // The source uses Icons.restaurant for feeding, not Icons.breakfast_dining
+      expect(find.byIcon(Icons.restaurant), findsOneWidget);
       expect(find.byIcon(Icons.bedtime), findsOneWidget);
       expect(find.byIcon(Icons.baby_changing_station), findsOneWidget);
       expect(find.byIcon(Icons.bathtub), findsOneWidget);
@@ -184,7 +210,7 @@ void main() {
 
       expect(find.text('Rotinas'), findsWidgets);
       expect(find.text('Histórico'), findsOneWidget);
-      expect(find.text('Relatórios'), findsWidgets); // in nav bar AND bottom nav
+      expect(find.text('Relatórios'), findsWidgets);
       expect(find.text('Anotações'), findsOneWidget);
       expect(find.text('Cuidadores'), findsWidgets);
     });
@@ -251,7 +277,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // The checklist item should be visible within the home screen
-      expect(find.text('Alimentação'), findsOneWidget);
+      // Note: "Alimentação" appears in both quick actions and checklist
+      expect(find.text('Alimentação'), findsWidgets);
       expect(find.text('Pendente'), findsOneWidget);
     });
   });

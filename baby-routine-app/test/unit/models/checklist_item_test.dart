@@ -99,9 +99,9 @@ void main() {
 
       final json = item.toJson();
 
-      expect(json.containsKey('routineId'), false);
-      expect(json.containsKey('scheduledTime'), false);
-      expect(json.containsKey('eventType'), false);
+      expect(json['routineId'], isNull);
+      expect(json['scheduledTime'], isNull);
+      expect(json['eventType'], isNull);
     });
 
     test('copyWith creates copy with changed fields', () {

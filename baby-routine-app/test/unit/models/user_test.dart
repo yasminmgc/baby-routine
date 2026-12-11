@@ -45,7 +45,7 @@ void main() {
       expect(json['id'], 'usr-003');
       expect(json['name'], 'Ana Costa');
       expect(json['email'], 'ana@example.com');
-      expect(json['createdAt'], '2025-05-15T08:00:00.000');
+      expect(json['createdAt'], '2025-05-15T08:00:00.000Z');
     });
 
     test('should omit null createdAt in JSON', () {
@@ -57,7 +57,7 @@ void main() {
 
       final json = user.toJson();
 
-      expect(json.containsKey('createdAt'), isFalse);
+      expect(json['createdAt'], isNull);
     });
 
     test('should support copyWith', () {
@@ -115,7 +115,7 @@ void main() {
       final json = response.toJson();
 
       expect(json['token'], 'jwt-abc');
-      expect(json['user']['id'], '1');
+      expect((json['user'] as User).id, '1');
     });
   });
 

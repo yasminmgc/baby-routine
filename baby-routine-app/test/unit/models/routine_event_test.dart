@@ -61,7 +61,7 @@ void main() {
 
       expect(json['id'], 'evt-003');
       expect(json['eventType'], 'diaper');
-      expect(json['occurredAt'], '2026-06-12T08:30:00.000');
+      expect(json['occurredAt'], '2026-06-12T08:30:00.000Z');
       expect(json['status'], 'completed');
       expect(json['details'], {'type': 'pee', 'color': 'yellow'});
       expect(json['notes'], 'Normal');
@@ -76,10 +76,10 @@ void main() {
 
       final json = event.toJson();
 
-      expect(json.containsKey('scheduledAt'), isFalse);
-      expect(json.containsKey('occurredAt'), isFalse);
-      expect(json.containsKey('details'), isFalse);
-      expect(json.containsKey('notes'), isFalse);
+      expect(json['scheduledAt'], isNull);
+      expect(json['occurredAt'], isNull);
+      expect(json['details'], isNull);
+      expect(json['notes'], isNull);
     });
 
     test('should support copyWith', () {

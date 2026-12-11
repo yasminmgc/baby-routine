@@ -429,8 +429,13 @@ describe('ChecklistUseCase', () => {
     const result = await useCase.execute('baby-1', 'user-1', '2025-06-01');
 
     expect(result.date).toBe('2025-06-01');
-    expect(result.items).toHaveLength(4);
+    // r-1 (feeding, interval=180, start=08:00) → 6 slots
+    // r-2 (sleep, no interval, start=13:00) → 1 slot
+    // r-3 (diaper, interval=120, start=default 08:00) → 8 slots
+    // + 1 orphan bath event = 16 items
+    expect(result.items).toHaveLength(16);
 
+    // First feeding slot (08:00) matched to the single event e-1
     const feedingItem = result.items.find(i => i.type === 'routine' && i.activityType === 'feeding');
     expect(feedingItem).toEqual({
       type: 'routine', routineId: 'r-1', activityType: 'feeding',
@@ -443,16 +448,17 @@ describe('ChecklistUseCase', () => {
       scheduledTime: '13:00', status: 'pending', eventId: null,
     });
 
+    // First diaper slot is at 08:00 (default start since defaultStartTime is null)
     const diaperItem = result.items.find(i => i.type === 'routine' && i.activityType === 'diaper');
     expect(diaperItem).toEqual({
       type: 'routine', routineId: 'r-3', activityType: 'diaper',
-      scheduledTime: null, status: 'pending', eventId: null,
+      scheduledTime: '08:00', status: 'pending', eventId: null,
     });
 
     const orphanEvent = result.items.find(i => i.type === 'event');
     expect(orphanEvent).toEqual({
       type: 'event', eventId: 'e-2', eventType: 'bath',
-      occurredAt: expect.any(Date), status: 'completed', notes: 'Nice bath',
+      occurredAt: expect.any(Date), scheduledTime: null, status: 'completed', notes: 'Nice bath',
     });
   });
 

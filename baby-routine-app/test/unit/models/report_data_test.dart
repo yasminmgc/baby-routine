@@ -113,8 +113,8 @@ void main() {
     test('toJson omits null fields', () {
       final item = GrowthReportItem.fromJson(partialJson);
       final output = item.toJson();
-      expect(output.containsKey('heightCm'), isFalse);
-      expect(output.containsKey('headCircumferenceCm'), isFalse);
+      expect(output['heightCm'], isNull);
+      expect(output['headCircumferenceCm'], isNull);
     });
 
     test('toJson includes all non-null fields', () {
@@ -167,9 +167,9 @@ void main() {
     test('toJson omits null fields', () {
       final item = MedicationReportItem.fromJson(minimalJson);
       final output = item.toJson();
-      expect(output.containsKey('reason'), isFalse);
-      expect(output.containsKey('notes'), isFalse);
-      expect(output.containsKey('occurredAt'), isFalse);
+      expect(output['reason'], isNull);
+      expect(output['notes'], isNull);
+      expect(output['occurredAt'], isNull);
     });
   });
 }

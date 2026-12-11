@@ -59,8 +59,8 @@ void main() {
       final routine = Routine.fromJson(minimalJson);
       final output = routine.toJson();
 
-      expect(output.containsKey('intervalMinutes'), isFalse);
-      expect(output.containsKey('defaultStartTime'), isFalse);
+      expect(output['intervalMinutes'], isNull);
+      expect(output['defaultStartTime'], isNull);
     });
 
     test('copyWith creates new instance with updated fields', () {

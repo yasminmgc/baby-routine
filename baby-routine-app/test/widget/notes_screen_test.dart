@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:baby_routine_app/features/babies/models/baby.dart';
 import 'package:baby_routine_app/features/notes/controllers/note_controller.dart';
@@ -82,7 +83,7 @@ Widget wrapNotesScreen({MockNoteRepository? mockRepo}) {
     overrides: [
       if (mockRepo != null)
         noteRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
     child: const MaterialApp(
       home: NotesScreen(),
@@ -91,6 +92,10 @@ Widget wrapNotesScreen({MockNoteRepository? mockRepo}) {
 }
 
 void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('pt_BR');
+  });
+
   group('NotesScreen', () {
     testWidgets('shows app bar title in pt-BR', (tester) async {
       final mockRepo = MockNoteRepository();
@@ -132,8 +137,9 @@ void main() {
 
       // Older note (2 days ago) should show formatted date
       final now = DateTime.now();
+      final twoDaysAgo = now.subtract(const Duration(days: 2));
       final expectedDate =
-          '${(now.day - 2).toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+          '${twoDaysAgo.day.toString().padLeft(2, '0')}/${twoDaysAgo.month.toString().padLeft(2, '0')}/${twoDaysAgo.year}';
       expect(find.text(expectedDate), findsOneWidget);
     });
 
@@ -172,8 +178,7 @@ void main() {
     testWidgets('shows loading indicator initially', (tester) async {
       final mockRepo = MockNoteRepository();
       await tester.pumpWidget(wrapNotesScreen(mockRepo: mockRepo));
-      await tester.pump();
-
+      // Initial frame before addPostFrameCallback fires
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 

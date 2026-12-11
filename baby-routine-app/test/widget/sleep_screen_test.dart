@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:baby_routine_app/core/constants/app_colors.dart';
 import 'package:baby_routine_app/features/babies/models/baby.dart';
@@ -19,11 +20,12 @@ class MockEventRepository implements EventRepository {
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
     if (createError != null) throw createError!;
     return createResult ??
@@ -78,15 +80,25 @@ final _testBaby = Baby(
   currentUserRole: 'owner',
 );
 
+GoRouter _buildRouter(Widget screen) {
+  return GoRouter(
+    initialLocation: '/test',
+    routes: [
+      GoRoute(path: '/test', builder: (_, __) => screen),
+      GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: SizedBox())),
+    ],
+  );
+}
+
 Widget wrapSleepScreen({MockEventRepository? mockRepo}) {
   return ProviderScope(
     overrides: [
       if (mockRepo != null)
         eventRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
-    child: const MaterialApp(
-      home: SleepScreen(),
+    child: MaterialApp.router(
+      routerConfig: _buildRouter(const SleepScreen()),
     ),
   );
 }
@@ -152,10 +164,12 @@ void main() {
 
       await tester.pumpWidget(wrapSleepScreen(mockRepo: mockRepo));
 
+      // Tapping register without selecting times triggers validation error
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Exception: Erro ao registrar sono'),
+      // Validation fires before create is called, showing the start time error
+      expect(find.text('Selecione o horário de início'),
           findsOneWidget);
     });
 

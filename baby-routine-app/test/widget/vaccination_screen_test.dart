@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:baby_routine_app/core/constants/app_colors.dart';
 import 'package:baby_routine_app/features/babies/models/baby.dart';
@@ -9,6 +10,7 @@ import 'package:baby_routine_app/features/events/models/routine_event.dart';
 import 'package:baby_routine_app/features/events/presentation/vaccination_screen.dart';
 import 'package:baby_routine_app/features/events/repositories/event_repository.dart';
 import 'package:baby_routine_app/shared/providers/selected_baby_provider.dart';
+import 'package:baby_routine_app/shared/widgets/app_text_field.dart';
 
 class MockEventRepository implements EventRepository {
   RoutineEvent? createResult;
@@ -21,11 +23,12 @@ class MockEventRepository implements EventRepository {
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
     if (createError != null) throw createError!;
     return createResult ??
@@ -91,15 +94,25 @@ final _testBaby = Baby(
   currentUserRole: 'owner',
 );
 
+GoRouter _buildRouter(Widget screen) {
+  return GoRouter(
+    initialLocation: '/test',
+    routes: [
+      GoRoute(path: '/test', builder: (_, __) => screen),
+      GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: SizedBox())),
+    ],
+  );
+}
+
 Widget wrapVaccinationScreen({MockEventRepository? mockRepo}) {
   return ProviderScope(
     overrides: [
       if (mockRepo != null)
         eventRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
-    child: const MaterialApp(
-      home: VaccinationScreen(),
+    child: MaterialApp.router(
+      routerConfig: _buildRouter(const VaccinationScreen()),
     ),
   );
 }
@@ -169,6 +182,10 @@ void main() {
       final mockRepo = MockEventRepository();
       await tester.pumpWidget(wrapVaccinationScreen(mockRepo: mockRepo));
 
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
+      await tester.pumpAndSettle();
+
       // Tap register with empty vaccine name
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
@@ -183,6 +200,10 @@ void main() {
       // Fill vaccine name (required)
       await tester.enterText(
           find.widgetWithText(AppTextField, 'Nome da vacina'), 'Pentavalente');
+      await tester.pumpAndSettle();
+
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Registrar'));
@@ -200,11 +221,16 @@ void main() {
       // Fill required vaccine name first
       await tester.enterText(
           find.widgetWithText(AppTextField, 'Nome da vacina'), 'Pentavalente');
+      await tester.pumpAndSettle();
+
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Exception: Erro ao registrar vacina'), findsOneWidget);
+      expect(find.text('Erro ao registrar vacina'), findsOneWidget);
     });
 
     testWidgets('site dropdown has all 4 options', (tester) async {
@@ -235,7 +261,7 @@ void main() {
       final cancelButton = find.text('Cancelar');
       expect(cancelButton, findsOneWidget);
 
-      final button = tester.widget<OutlinedButton>(cancelButton);
+      final button = tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Cancelar'));
       expect(button.onPressed, isNotNull);
     });
   });

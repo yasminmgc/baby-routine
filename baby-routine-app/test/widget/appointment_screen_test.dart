@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:baby_routine_app/core/constants/app_colors.dart';
 import 'package:baby_routine_app/features/babies/models/baby.dart';
@@ -9,6 +10,7 @@ import 'package:baby_routine_app/features/events/models/routine_event.dart';
 import 'package:baby_routine_app/features/events/presentation/appointment_screen.dart';
 import 'package:baby_routine_app/features/events/repositories/event_repository.dart';
 import 'package:baby_routine_app/shared/providers/selected_baby_provider.dart';
+import 'package:baby_routine_app/shared/widgets/app_text_field.dart';
 
 class MockEventRepository implements EventRepository {
   RoutineEvent? createResult;
@@ -21,11 +23,12 @@ class MockEventRepository implements EventRepository {
   Future<RoutineEvent> create({
     required String babyId,
     required String eventType,
-    required DateTime occurredAt,
+    DateTime? occurredAt,
     DateTime? scheduledAt,
     String status = 'completed',
     Map<String, dynamic>? details,
     String? notes,
+    String? routineId,
   }) async {
     if (createError != null) throw createError!;
     return createResult ??
@@ -91,15 +94,25 @@ final _testBaby = Baby(
   currentUserRole: 'owner',
 );
 
+GoRouter _buildRouter(Widget screen) {
+  return GoRouter(
+    initialLocation: '/test',
+    routes: [
+      GoRoute(path: '/test', builder: (_, __) => screen),
+      GoRoute(path: '/home', builder: (_, __) => const Scaffold(body: SizedBox())),
+    ],
+  );
+}
+
 Widget wrapAppointmentScreen({MockEventRepository? mockRepo}) {
   return ProviderScope(
     overrides: [
       if (mockRepo != null)
         eventRepositoryProvider.overrideWithValue(mockRepo),
-      selectedBabyProvider.overrideWithValue(_testBaby),
+      selectedBabyProvider.overrideWith((ref) => _testBaby),
     ],
-    child: const MaterialApp(
-      home: AppointmentScreen(),
+    child: MaterialApp.router(
+      routerConfig: _buildRouter(const AppointmentScreen()),
     ),
   );
 }
@@ -169,6 +182,10 @@ void main() {
       final mockRepo = MockEventRepository();
       await tester.pumpWidget(wrapAppointmentScreen(mockRepo: mockRepo));
 
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
+      await tester.pumpAndSettle();
+
       // Tap register with empty professional name
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
@@ -182,11 +199,13 @@ void main() {
       await tester.pumpWidget(wrapAppointmentScreen(mockRepo: mockRepo));
 
       // Fill professional name (required)
-      final professionalField = find.text('Nome do profissional');
-      // Use the TextField itself
       await tester.enterText(
           find.widgetWithText(AppTextField, 'Nome do profissional'),
           'Dr. João');
+      await tester.pumpAndSettle();
+
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Registrar'));
@@ -206,12 +225,17 @@ void main() {
       await tester.enterText(
           find.widgetWithText(AppTextField, 'Nome do profissional'),
           'Dr. João');
+      await tester.pumpAndSettle();
+
+      // Scroll to make register button visible
+      await tester.ensureVisible(find.text('Registrar'));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Registrar'));
       await tester.pumpAndSettle();
 
       expect(
-          find.text('Exception: Erro ao registrar consulta'), findsOneWidget);
+          find.text('Erro ao registrar consulta'), findsOneWidget);
     });
 
     testWidgets('appointment type dropdown has routine and urgent', (tester) async {

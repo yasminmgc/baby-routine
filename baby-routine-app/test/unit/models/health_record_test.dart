@@ -60,8 +60,8 @@ void main() {
       final record = HealthRecord.fromJson(minimalJson);
       final output = record.toJson();
 
-      expect(output.containsKey('description'), isFalse);
-      expect(output.containsKey('occurredAt'), isFalse);
+      expect(output['description'], isNull);
+      expect(output['occurredAt'], isNull);
     });
 
     test('supports equality', () {
